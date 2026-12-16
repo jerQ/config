@@ -7,6 +7,8 @@
   vars:
     packages:
       - bash          # install.sh (common/setup.yml) needs bash
+      - zsh
+      - shadow        # usermod for changing the login shell
       - git
       - github-cli
       - curl

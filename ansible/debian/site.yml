@@ -8,5 +8,6 @@
 - import_playbook: neovim.yml
 - import_playbook: ../common/starship.yml
 - import_playbook: ../common/setup.yml
+- import_playbook: ../common/shell.yml
 - import_playbook: hardening.yml
   when: hardening | default(false) | bool

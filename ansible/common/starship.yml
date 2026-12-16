@@ -1,10 +1,53 @@
 ---
-- name: Install starship prompt
+- name: Install Starship prompt
   hosts: all
   become: false
 
+  vars:
+    local_bin: "{{ ansible_facts['env']['HOME'] }}/.local/bin"
+
   tasks:
-    - name: Install starship into ~/.local/bin
-      shell: curl -sS https://starship.rs/install.sh | sh -s -- --yes --bin-dir "$HOME/.local/bin"
-      args:
-        creates: "$HOME/.local/bin/starship"
+    - name: Ensure the user binary directory exists
+      ansible.builtin.file:
+        path: "{{ local_bin }}"
+        state: directory
+
+    - name: Check for Starship
+      ansible.builtin.stat:
+        path: "{{ local_bin }}/starship"
+        follow: true
+      register: starship_binary
+
+    - name: Install missing Starship
+      when: not starship_binary.stat.exists and not ansible_check_mode
+      block:
+        - name: Create temporary installer file
+          ansible.builtin.tempfile:
+            state: file
+          register: starship_installer
+
+        - name: Download Starship installer
+          ansible.builtin.get_url:
+            url: https://starship.rs/install.sh
+            dest: "{{ starship_installer.path }}"
+            mode: "0600"
+            force: true
+
+        - name: Install Starship without prompting
+          ansible.builtin.command:
+            argv:
+              - sh
+              - "{{ starship_installer.path }}"
+              - --yes
+              - --bin-dir
+              - "{{ local_bin }}"
+      always:
+        - name: Remove temporary installer
+          ansible.builtin.file:
+            path: "{{ starship_installer.path }}"
+            state: absent
+          when: starship_installer.path is defined
+
+    - name: Verify Starship runs
+      ansible.builtin.command: '"{{ local_bin }}/starship" --version'
+      changed_when: false

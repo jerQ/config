@@ -15,6 +15,9 @@ link() {
     echo "  linked: $dst -> $src"
 }
 
+echo "==> user binaries"
+mkdir -p "$HOME/.local/bin"
+
 echo "==> cleanup"
 for stale in "$HOME/.golang.bash" "$HOME/.golang.zsh"; do
     if [ -L "$stale" ] && [ ! -e "$stale" ]; then
@@ -48,26 +51,6 @@ else
     echo "  aliases already sourced in ~/.zshrc"
 fi
 
-echo "==> fzf"
-link "$REPO/fzf/fzf.bash" "$HOME/.fzf.bash"
-link "$REPO/fzf/fzf.zsh"  "$HOME/.fzf.zsh"
-
-if ! grep -qF '.fzf.bash' "$HOME/.bashrc" 2>/dev/null; then
-    echo '' >> "$HOME/.bashrc"
-    echo '[ -f "$HOME/.fzf.bash" ] && source "$HOME/.fzf.bash"' >> "$HOME/.bashrc"
-    echo "  added fzf source to ~/.bashrc"
-else
-    echo "  fzf already sourced in ~/.bashrc"
-fi
-
-if ! grep -qF '.fzf.zsh' "$HOME/.zshrc" 2>/dev/null; then
-    echo '' >> "$HOME/.zshrc"
-    echo '[ -f "$HOME/.fzf.zsh" ] && source "$HOME/.fzf.zsh"' >> "$HOME/.zshrc"
-    echo "  added fzf source to ~/.zshrc"
-else
-    echo "  fzf already sourced in ~/.zshrc"
-fi
-
 echo "==> env"
 link "$REPO/env/env.bash" "$HOME/.env.bash"
 link "$REPO/env/env.zsh"  "$HOME/.env.zsh"
@@ -86,6 +69,26 @@ if ! grep -qF '.env.zsh' "$HOME/.zshrc" 2>/dev/null; then
     echo "  added env source to ~/.zshrc"
 else
     echo "  env already sourced in ~/.zshrc"
+fi
+
+echo "==> fzf"
+link "$REPO/fzf/fzf.bash" "$HOME/.fzf.bash"
+link "$REPO/fzf/fzf.zsh"  "$HOME/.fzf.zsh"
+
+if ! grep -qF '.fzf.bash' "$HOME/.bashrc" 2>/dev/null; then
+    echo '' >> "$HOME/.bashrc"
+    echo '[ -f "$HOME/.fzf.bash" ] && source "$HOME/.fzf.bash"' >> "$HOME/.bashrc"
+    echo "  added fzf source to ~/.bashrc"
+else
+    echo "  fzf already sourced in ~/.bashrc"
+fi
+
+if ! grep -qF '.fzf.zsh' "$HOME/.zshrc" 2>/dev/null; then
+    echo '' >> "$HOME/.zshrc"
+    echo '[ -f "$HOME/.fzf.zsh" ] && source "$HOME/.fzf.zsh"' >> "$HOME/.zshrc"
+    echo "  added fzf source to ~/.zshrc"
+else
+    echo "  fzf already sourced in ~/.zshrc"
 fi
 
 echo "==> starship"

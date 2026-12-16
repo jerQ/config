@@ -1,0 +1,23 @@
+---
+- name: Set the login shell after installing user configuration
+  hosts: all
+  become: false
+
+  tasks:
+    - name: Require an unprivileged login account
+      ansible.builtin.assert:
+        that: ansible_facts['user_uid'] | int != 0
+        fail_msg: Run the site playbook as your regular user with -K if needed.
+
+    - name: Find a registered system Zsh
+      ansible.builtin.command: grep -E '^(/usr)?/bin/zsh$' /etc/shells
+      register: zsh_shells
+      changed_when: false
+      check_mode: false
+
+    - name: Make Zsh the login shell
+      become: true
+      ansible.builtin.user:
+        name: "{{ ansible_facts['user_id'] }}"
+        shell: "{{ zsh_shells.stdout_lines | first }}"
+      when: ansible_facts['user_shell'] not in zsh_shells.stdout_lines

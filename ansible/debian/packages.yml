@@ -5,6 +5,7 @@
 
   vars:
     packages:
+      - zsh
       - git
       - gh
       - curl

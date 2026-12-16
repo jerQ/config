@@ -11,7 +11,7 @@ Playbooks for system provisioning, split per OS. Pick the directory that matches
 
 | Playbook | Description |
 |----------|-------------|
-| `<os>/site.yml` | Run everything in order: update → packages → gui → neovim → starship → setup, then hardening if `-e hardening=true` is passed |
+| `<os>/site.yml` | Run everything in order: update → packages → gui → neovim → starship → setup → shell, then hardening if `-e hardening=true` is passed |
 | `<os>/update.yml` | Upgrade all packages |
 | `<os>/packages.yml` | Install common CLI tools |
 | `<os>/gui.yml` | Install GUI apps (`keepassxc`) — skip on headless machines |
@@ -20,12 +20,13 @@ Playbooks for system provisioning, split per OS. Pick the directory that matches
 | `alpine/lynis.yml` | Install Lynis with a plugin that checks the settings of `alpine/hardening.yml`. Not part of `site.yml`. See [Lynis](#lynis) |
 | `common/lsp.yml` | Install `pyright` (pip) and `lua-language-server` (GitHub release, x86_64 or aarch64) |
 | `common/starship.yml` | Install `starship` into `~/.local/bin` via the official script (no sudo) |
+| `common/shell.yml` | Select the installed Zsh login shell for the user running Ansible after configuration succeeds |
 | `common/setup.yml` | Create `~/Devel`, clone config repo, and run `install.sh` (no sudo) |
 | `common/audit-hardening.rules.j2` | Audit rules template shared by the three `hardening.yml` playbooks |
 
 ## Usage
 
-Run everything:
+Run the site playbook as your regular user. Add `-K` if privilege escalation requires a password. Log out and back in to use Zsh, then start a fresh tmux server for the new shell to take effect.
 
 ```sh
 ansible-playbook -i inventory.ini fedora/site.yml
